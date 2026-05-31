@@ -1,0 +1,747 @@
+﻿@{
+    ViewData["Title"] = "Course Master";
+}
+<style>
+    .cm-page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .cm-breadcrumb {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-bottom: 3px;
+    }
+
+        .cm-breadcrumb span {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+    .cm-page-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .cm-btn-add {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 9px 18px;
+        border-radius: 12px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        transition: var(--transition);
+        font-family: 'Inter',sans-serif;
+    }
+
+        .cm-btn-add:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+    .cm-card {
+        background: var(--sidebar-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .cm-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--border-light);
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .cm-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg-body);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 7px 12px;
+        flex: 1;
+        max-width: 260px;
+    }
+
+        .cm-search i {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .cm-search input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            width: 100%;
+            font-family: 'Inter',sans-serif;
+        }
+
+            .cm-search input::placeholder {
+                color: var(--text-muted);
+            }
+
+    .cm-table-wrap {
+        overflow-x: auto;
+    }
+
+    .cm-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+    }
+
+        .cm-table thead th {
+            background: var(--bg-body);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+
+        .cm-table tbody td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+
+        .cm-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .cm-table tbody tr:hover td {
+            background: var(--hover-bg);
+        }
+
+    .badge-active {
+        background: #d4f5e2;
+        color: #1a6b3c;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 600;
+    }
+
+    .badge-inactive {
+        background: var(--icon-bg);
+        color: var(--text-muted);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 600;
+    }
+
+    .badge-short {
+        background: var(--icon-bg);
+        color: var(--accent);
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+        font-weight: 600;
+    }
+
+    .act-btns {
+        display: flex;
+        gap: 5px;
+    }
+
+    .act-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        border: 1px solid var(--border-light);
+        background: var(--sidebar-bg);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        transition: var(--transition);
+    }
+
+        .act-btn.edit:hover {
+            color: #3b82f6;
+            border-color: #93c5fd;
+            background: #eff6ff;
+        }
+
+        .act-btn.del:hover {
+            color: #ef4444;
+            border-color: #fca5a5;
+            background: #fef2f2;
+        }
+
+    .cm-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 18px;
+        border-top: 1px solid var(--border-light);
+        font-size: 0.73rem;
+        color: var(--text-muted);
+    }
+
+    .cm-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .cm-overlay.show {
+            display: flex;
+        }
+
+    .cm-modal {
+        background: var(--sidebar-bg);
+        border-radius: 18px;
+        width: 540px;
+        max-width: 95vw;
+        max-height: 92vh;
+        overflow-y: auto;
+        border: 1px solid var(--border-light);
+        box-shadow: var(--shadow-md);
+    }
+
+        .cm-modal::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .cm-modal::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+        }
+
+    .cm-modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--border-light);
+        position: sticky;
+        top: 0;
+        background: var(--sidebar-bg);
+        z-index: 1;
+    }
+
+        .cm-modal-head h5 {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+    .cm-modal-close {
+        background: var(--icon-bg);
+        border: none;
+        border-radius: 10px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: 0.85rem;
+        transition: var(--transition);
+    }
+
+        .cm-modal-close:hover {
+            background: var(--accent);
+            color: #fff;
+        }
+
+    .cm-modal-body {
+        padding: 18px 20px;
+    }
+
+    .cm-divider {
+        height: 1px;
+        background: var(--border-light);
+        margin-bottom: 16px;
+    }
+
+    .cm-frow {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        align-items: start;
+        margin-bottom: 13px;
+        gap: 10px;
+    }
+
+    .cm-flabel {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        text-align: right;
+        font-weight: 500;
+        padding-top: 8px;
+    }
+
+        .cm-flabel .req {
+            color: #ef4444;
+            margin-left: 2px;
+        }
+
+    .cm-finput {
+        width: 100%;
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 8px 11px;
+        font-size: 0.82rem;
+        color: var(--text-primary);
+        background: var(--bg-body);
+        outline: none;
+        font-family: 'Inter',sans-serif;
+        transition: border-color 0.2s,background 0.2s;
+    }
+
+        .cm-finput:focus {
+            border-color: var(--accent);
+            background: var(--sidebar-bg);
+        }
+
+        .cm-finput.err {
+            border-color: #ef4444;
+        }
+
+    select.cm-finput {
+        cursor: pointer;
+    }
+
+    .cm-err {
+        font-size: 0.7rem;
+        color: #ef4444;
+        margin-top: 3px;
+        display: none;
+    }
+
+        .cm-err.show {
+            display: block;
+        }
+
+    .cm-cbrow {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        align-items: center;
+        margin-bottom: 13px;
+        gap: 10px;
+    }
+
+    .cm-cbwrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+    }
+
+        .cm-cbwrap input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+    .cm-modal-foot {
+        padding: 13px 20px;
+        border-top: 1px solid var(--border-light);
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        position: sticky;
+        bottom: 0;
+        background: var(--sidebar-bg);
+    }
+
+    .cm-btn-cancel {
+        background: var(--icon-bg);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-light);
+        padding: 8px 18px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        cursor: pointer;
+        font-family: 'Inter',sans-serif;
+        transition: var(--transition);
+    }
+
+        .cm-btn-cancel:hover {
+            background: var(--hover-bg);
+        }
+
+    .cm-btn-submit {
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 8px 22px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: 'Inter',sans-serif;
+        transition: var(--transition);
+    }
+
+        .cm-btn-submit:hover {
+            background: var(--accent-hover);
+        }
+
+    .cm-toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        padding: 11px 18px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #fff;
+        z-index: 9999;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.3s ease;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .cm-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cm-toast.success {
+            background: #16a34a;
+        }
+
+        .cm-toast.error {
+            background: #dc2626;
+        }
+
+        .cm-toast.info {
+            background: var(--accent);
+        }
+
+    .cm-empty {
+        text-align: center;
+        padding: 40px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+        .cm-empty i {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: block;
+            opacity: 0.4;
+        }
+
+
+
+    .act-btns .edit {
+        background: #ffc107;
+        color: #856404;
+    }</style>
+
+<!-- Page Header -->
+<div class="cm-page-head">
+    <div>
+        <div class="cm-breadcrumb">Manage Master &rsaquo; <span>Course Master</span></div>
+        <div class="cm-page-title">Course Master</div>
+    </div>
+    <button class="cm-btn-add" onclick="openCmModal()">
+        <i class="fas fa-plus"></i> Add Course
+    </button>
+</div>
+
+<!-- Table Card -->
+<div class="cm-card">
+    <div class="cm-toolbar">
+        <div class="cm-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="cmSearch" placeholder="Search by course, short name, org..." oninput="cmFilter()" />
+        </div>
+        <span id="cmCount" style="font-size:0.73rem; color:var(--text-muted);">Showing 5 entries</span>
+    </div>
+    <div class="cm-table-wrap">
+        <table class="cm-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Course Name</th>
+                    <th>Short Name</th>
+                    <th>Organization</th>
+                    <th>Office Location</th>
+                    <th style="text-align:center;">Duration (Yr)</th>
+                    <th style="text-align:center;">Semesters</th>
+                    <th style="text-align:center;">Total Seats</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="cmTbody"></tbody>
+        </table>
+    </div>
+    <div class="cm-footer">
+        <span id="cmFooter">1-5 of 5 records</span>
+        <div style="display:flex;gap:6px;">
+            <button class="act-btn"><i class="fas fa-chevron-left"></i></button>
+            <button class="act-btn"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="cm-overlay" id="cmOverlay">
+    <div class="cm-modal">
+        <div class="cm-modal-head">
+            <h5 id="cmModalTitle">Add a Course Master</h5>
+            <button class="cm-modal-close" onclick="closeCmModal()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="cm-modal-body">
+            <div class="cm-divider"></div>
+            <input type="hidden" id="cmEditId" value="" />
+
+            <div class="cm-frow">
+                <label class="cm-flabel">Office Location <span class="req">*</span></label>
+                <div>
+                    <select class="cm-finput" id="f_office">
+                        <option value="">--Select Office Location--</option>
+                        <option>Head Office</option>
+                        <option>Branch Office - Delhi</option>
+                        <option>Branch Office - Mumbai</option>
+                        <option>Branch Office - Bangalore</option>
+                    </select>
+                    <div class="cm-err" id="e_office">Please select office location</div>
+                </div>
+            </div>
+            <div class="cm-frow">
+                <label class="cm-flabel">Organization Name <span class="req">*</span></label>
+                <div>
+                    <select class="cm-finput" id="f_org">
+                        <option value="">- Select Organization -</option>
+                        <option>Delhi University</option>
+                        <option>Amity University</option>
+                        <option>IGNOU</option>
+                        <option>Jawaharlal Nehru University</option>
+                    </select>
+                    <div class="cm-err" id="e_org">Please select organization</div>
+                </div>
+            </div>
+            <div class="cm-frow">
+                <label class="cm-flabel">Course <span class="req">*</span></label>
+                <div>
+                    <input class="cm-finput" type="text" id="f_course" placeholder="Enter Course Name" />
+                    <div class="cm-err" id="e_course">Course name is required</div>
+                </div>
+            </div>
+            <div class="cm-frow">
+                <label class="cm-flabel">Short Name <span class="req">*</span></label>
+                <div>
+                    <input class="cm-finput" type="text" id="f_short" placeholder="e.g. B.Tech, BCA, MBA" maxlength="20" />
+                    <div class="cm-err" id="e_short">Short name is required</div>
+                </div>
+            </div>
+            <div class="cm-frow">
+                <label class="cm-flabel">Duration <span class="req">*</span></label>
+                <div>
+                    <input class="cm-finput" type="number" id="f_dur" placeholder="Enter duration in years" min="1" max="10" />
+                    <div class="cm-err" id="e_dur">Enter valid duration (1 to 10 years)</div>
+                </div>
+            </div>
+            <div class="cm-frow">
+                <label class="cm-flabel">Total Semester <span class="req">*</span></label>
+                <div>
+                    <input class="cm-finput" type="number" id="f_sem" placeholder="Enter total semesters" min="1" max="20" />
+                    <div class="cm-err" id="e_sem">Enter valid semester count (1 to 20)</div>
+                </div>
+            </div>
+            <div class="cm-cbrow">
+                <label class="cm-flabel" style="padding-top:0;">Status of Course <span class="req">*</span></label>
+                <div class="cm-cbwrap">
+                    <input type="checkbox" id="f_status" checked />
+                    <label for="f_status">Active</label>
+                </div>
+            </div>
+            <div class="cm-frow">
+                <label class="cm-flabel">Total Seat <span class="req">*</span></label>
+                <div>
+                    <input class="cm-finput" type="number" id="f_seat" placeholder="Enter total seats" min="1" max="1000" />
+                    <div class="cm-err" id="e_seat">Enter valid seat count (1 to 1000)</div>
+                </div>
+            </div>
+        </div>
+        <div class="cm-modal-foot">
+            <button class="cm-btn-cancel" onclick="closeCmModal()">Cancel</button>
+            <button class="cm-btn-submit" onclick="cmSubmit()"><i class="fas fa-check me-1"></i> Submit</button>
+        </div>
+    </div>
+</div>
+
+<div class="cm-toast" id="cmToast"></div>
+
+<script>
+    var cmData = [
+        {id:1,office:"Head Office",           org:"Delhi University",  course:"Bachelor of Technology",           short:"B.Tech",dur:4,sem:8, seat:60, active:true},
+        {id:2,office:"Head Office",           org:"Delhi University",  course:"Bachelor of Computer Applications",short:"BCA",   dur:3,sem:6, seat:50, active:true},
+        
+    ];
+    var cmNextId = 6;
+
+    function cmRender(data) {
+        var tbody = document.getElementById('cmTbody');
+        if (!data || !data.length) {
+            tbody.innerHTML = '<tr><td colspan="10"><div class="cm-empty"><i class="fas fa-folder-open"></i>No records found</div></td></tr>';
+            document.getElementById('cmCount').textContent = 'No entries';
+            document.getElementById('cmFooter').textContent = '0 records';
+            return;
+        }
+        var html = '';
+        data.forEach(function(c, i) {
+            html += '<tr data-id="'+c.id+'" data-search="'+(c.course+' '+c.short+' '+c.org).toLowerCase()+'">' +
+            '<td style="color:var(--text-muted);">'+(i+1)+'</td>' +
+            '<td style="font-weight:500;">'+c.course+'</td>' +
+            '<td><span class="badge-short">'+c.short+'</span></td>' +
+            '<td>'+c.org+'</td>' +
+            '<td>'+c.office+'</td>' +
+            '<td style="text-align:center;">'+c.dur+'</td>' +
+            '<td style="text-align:center;">'+c.sem+'</td>' +
+            '<td style="text-align:center;">'+c.seat+'</td>' +
+            '<td><span class="'+(c.active?'badge-active':'badge-inactive')+'">'+(c.active?'Active':'Inactive')+'</span></td>' +
+            '<td><div class="act-btns">' +
+              '<button class="act-btn edit" title="Edit" onclick="cmEdit('+c.id+')"><i class="fas fa-edit"></i></button>' +
+              '<button class="act-btn del"  title="Delete" onclick="cmDelete('+c.id+')"><i class="fas fa-trash-alt"></i></button>' +
+            '</div></td></tr>';
+        });
+        tbody.innerHTML = html;
+        document.getElementById('cmCount').textContent = 'Showing '+data.length+' entries';
+        document.getElementById('cmFooter').textContent = '1-'+data.length+' of '+data.length+' records';
+    }
+
+    function cmFilter() {
+        var q = document.getElementById('cmSearch').value.toLowerCase().trim();
+        var rows = document.querySelectorAll('#cmTbody tr[data-id]');
+        var v = 0;
+        rows.forEach(function(r) {
+            var show = !q || r.dataset.search.includes(q);
+            r.style.display = show ? '' : 'none';
+            if (show) v++;
+        });
+        document.getElementById('cmCount').textContent = 'Showing '+v+' entries';
+        document.getElementById('cmFooter').textContent = '1-'+v+' of '+v+' records';
+    }
+
+    function openCmModal() {
+        document.getElementById('cmModalTitle').textContent = 'Add a Course Master';
+        document.getElementById('cmEditId').value = '';
+        ['f_office','f_org','f_course','f_short','f_dur','f_sem','f_seat'].forEach(function(id){
+            document.getElementById(id).value = '';
+        });
+        document.getElementById('f_status').checked = true;
+        cmClearErrors();
+        document.getElementById('cmOverlay').classList.add('show');
+    }
+    function closeCmModal() { document.getElementById('cmOverlay').classList.remove('show'); }
+    document.getElementById('cmOverlay').addEventListener('click', function(e){ if(e.target===this) closeCmModal(); });
+
+    function cmClearErrors() {
+        document.querySelectorAll('.cm-err').forEach(function(el){ el.classList.remove('show'); });
+        document.querySelectorAll('.cm-finput').forEach(function(el){ el.classList.remove('err'); });
+    }
+    function cmShowErr(fid, eid) {
+        document.getElementById(fid).classList.add('err');
+        document.getElementById(eid).classList.add('show');
+    }
+
+    function cmSubmit() {
+        cmClearErrors();
+        var office = document.getElementById('f_office').value;
+        var org    = document.getElementById('f_org').value;
+        var course = document.getElementById('f_course').value.trim();
+        var short  = document.getElementById('f_short').value.trim();
+        var dur    = parseInt(document.getElementById('f_dur').value);
+        var sem    = parseInt(document.getElementById('f_sem').value);
+        var active = document.getElementById('f_status').checked;
+        var seat   = parseInt(document.getElementById('f_seat').value);
+        var ok = true;
+        if(!office){ cmShowErr('f_office','e_office'); ok=false; }
+        if(!org)   { cmShowErr('f_org','e_org');       ok=false; }
+        if(!course){ cmShowErr('f_course','e_course'); ok=false; }
+        if(!short) { cmShowErr('f_short','e_short');   ok=false; }
+        if(!dur||dur<1||dur>10)     { cmShowErr('f_dur','e_dur');   ok=false; }
+        if(!sem||sem<1||sem>20)     { cmShowErr('f_sem','e_sem');   ok=false; }
+        if(!seat||seat<1||seat>1000){ cmShowErr('f_seat','e_seat'); ok=false; }
+        if(!ok){ cmShowToast('Kuch fields khaali hain, check karo','error'); return; }
+
+        var editId = document.getElementById('cmEditId').value;
+        if(editId) {
+            var idx = cmData.findIndex(function(x){ return x.id==editId; });
+            if(idx>-1) cmData[idx] = {id:parseInt(editId),office:office,org:org,course:course,short:short,dur:dur,sem:sem,active:active,seat:seat};
+            cmShowToast('Course update ho gaya!','success');
+        } else {
+            cmData.push({id:cmNextId++,office:office,org:org,course:course,short:short,dur:dur,sem:sem,active:active,seat:seat});
+            cmShowToast('Course add ho gaya!','success');
+        }
+        closeCmModal();
+        cmRender(cmData);
+    }
+
+    function cmEdit(id) {
+        var c = cmData.find(function(x){ return x.id===id; });
+        if(!c) return;
+        document.getElementById('cmModalTitle').textContent = 'Edit Course Master';
+        document.getElementById('cmEditId').value   = c.id;
+        document.getElementById('f_office').value   = c.office;
+        document.getElementById('f_org').value      = c.org;
+        document.getElementById('f_course').value   = c.course;
+        document.getElementById('f_short').value    = c.short;
+        document.getElementById('f_dur').value      = c.dur;
+        document.getElementById('f_sem').value      = c.sem;
+        document.getElementById('f_status').checked = c.active;
+        document.getElementById('f_seat').value     = c.seat;
+        cmClearErrors();
+        document.getElementById('cmOverlay').classList.add('show');
+    }
+
+    function cmDelete(id) {
+        if(!confirm('Kya aap is course ko delete karna chahte hain?')) return;
+        cmData = cmData.filter(function(x){ return x.id!==id; });
+        cmRender(cmData);
+        cmShowToast('Course delete ho gaya!','info');
+    }
+
+    function cmShowToast(msg, type) {
+        var el = document.getElementById('cmToast');
+        var icon = type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle';
+        el.innerHTML = '<i class="fas '+icon+'"></i> '+msg;
+        el.className = 'cm-toast '+type+' show';
+        setTimeout(function(){ el.classList.remove('show'); }, 2800);
+    }
+
+    cmRender(cmData);
+</script>

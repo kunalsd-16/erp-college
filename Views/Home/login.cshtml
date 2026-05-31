@@ -1,0 +1,421 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collage Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* RESET - sabse pehle */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ROOT CSS CLASSES for DARK MODE & THEME */
+        :root {
+            /* Light Mode */
+            --bg-light: #faf6ef;
+            --bg-dark: #f0e6d8;
+            --card-bg: rgba(255, 253, 245, 0.98);
+            --card-border: #e8d5b5;
+            --text-primary: #2c2418;
+            --text-secondary: #7a6a5a;
+            --input-bg: #ffffff;
+            --input-border: #e2cfb3;
+            --input-focus: #c7a76b;
+            --btn-bg: #d9b48b;
+            --btn-hover: #c29a6b;
+            --shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* DARK MODE */
+        .dark-mode {
+            --bg-light: #1a1e24;
+            --bg-dark: #0f1117;
+            --card-bg: rgba(30, 35, 42, 0.96);
+            --card-border: #3a404d;
+            --text-primary: #ecebe7;
+            --text-secondary: #9e9a92;
+            --input-bg: #2a2f38;
+            --input-border: #4a4f5a;
+            --input-focus: #b8a67c;
+            --btn-bg: #6b5e4e;
+            --btn-hover: #8a7a64;
+        }
+
+        /* THEMES */
+        .theme-teal {
+            --card-border: #7fc9bf;
+            --input-focus: #479c8f;
+            --btn-bg: #5d9b90;
+            --btn-hover: #468279;
+        }
+        .theme-amber {
+            --card-border: #e2b875;
+            --input-focus: #daa245;
+            --btn-bg: #cb9e5c;
+            --btn-hover: #b58748;
+        }
+        .theme-rose {
+            --card-border: #d48b9d;
+            --input-focus: #c46b7e;
+            --btn-bg: #b46b7c;
+            --btn-hover: #9b5666;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 30%, var(--bg-light), var(--bg-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Collage Card */
+        .collage-login {
+            max-width: 480px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 48px 40px 56px 44px;
+            border: 1.5px solid var(--card-border);
+            padding: 2rem 1.8rem 2.2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .collage-header {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .collage-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), #b99f7c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sticker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(200, 180, 150, 0.2);
+            border-radius: 100px;
+            padding: 0.3rem 1.2rem;
+            margin-top: 12px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border: 1px dashed var(--card-border);
+        }
+
+        /* Form */
+        .input-group {
+            margin-bottom: 1.3rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .input-icon input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1.5px solid var(--input-border);
+            border-radius: 48px;
+            padding: 0.8rem 1rem 0.8rem 2.8rem;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-icon input:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 3px rgba(199, 167, 107, 0.2);
+        }
+
+        /* Button */
+        .login-btn {
+            width: 100%;
+            background: var(--btn-bg);
+            border: none;
+            border-radius: 48px;
+            padding: 0.85rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .login-btn:hover {
+            background: var(--btn-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .collage-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .collage-footer a {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-bottom: 1px dashed var(--card-border);
+        }
+
+        .collage-footer a:hover {
+            color: var(--input-focus);
+        }
+
+        /* Theme Panel */
+        .theme-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 1.5rem;
+            padding-top: 1.2rem;
+            border-top: 2px dotted var(--card-border);
+        }
+
+        .ctrl-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 40px;
+            padding: 0.4rem 0.9rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .ctrl-btn.active {
+            background: var(--btn-bg);
+            border-color: var(--btn-hover);
+        }
+
+        .ctrl-btn:hover {
+            background: var(--btn-hover);
+            transform: translateY(-1px);
+        }
+
+        .demo-msg {
+            margin-top: 1rem;
+            font-size: 0.65rem;
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 0.4rem;
+            background: rgba(0, 0, 0, 0.04);
+            border-radius: 20px;
+        }
+
+        /* Toast */
+        .collage-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            z-index: 1000;
+            white-space: nowrap;
+        }
+
+        @@media (max-width: 500px) {
+            .collage-login { padding: 1.5rem; }
+            .collage-header h1 { font-size: 1.6rem; }
+            .collage-footer { gap: 0.5rem; }
+            .ctrl-btn { padding: 0.3rem 0.7rem; font-size: 0.6rem; }
+            .collage-toast { white-space: normal; max-width: 85%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="collage-login">
+        <div class="collage-header">
+            <h1>✦ collage space ✦</h1>
+            <div class="sticker">
+                <i class="fas fa-scissors"></i> <span>cut · paste · login</span> <i class="fas fa-palette"></i>
+            </div>
+        </div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label>EMAIL / USERNAME</label>
+                <div class="input-icon">
+                    <i class="fas fa-user-circle"></i>
+                    <input type="text" id="username" placeholder="collage@artspace.com">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>PASSWORD</label>
+                <div class="input-icon">
+                    <i class="fas fa-key"></i>
+                    <input type="password" id="password" placeholder="••••••••">
+                </div>
+            </div>
+            <button type="submit" class="login-btn">
+                <i class="fas fa-paper-plane"></i> sign in · cut & paste
+            </button>
+        </form>
+
+        <div class="collage-footer">
+            <a href="#"><i class="fas fa-mask"></i> guest mode</a>
+            <a href="#"><i class="fas fa-ticket-alt"></i> forgot password?</a>
+            <a href="#"><i class="fas fa-paintbrush-fine"></i> create collage id</a>
+        </div>
+
+        <div class="theme-panel">
+            <button id="darkModeToggle" class="ctrl-btn"><i class="fas fa-moon"></i> dark mode</button>
+            <button id="themeTealBtn" class="ctrl-btn"><i class="fas fa-water"></i> teal</button>
+            <button id="themeAmberBtn" class="ctrl-btn"><i class="fas fa-fire"></i> amber</button>
+            <button id="themeRoseBtn" class="ctrl-btn"><i class="fas fa-flower"></i> rose</button>
+            <button id="resetThemeBtn" class="ctrl-btn"><i class="fas fa-undo-alt"></i> default</button>
+        </div>
+        <div class="demo-msg">
+            <i class="fas fa-magic"></i> root class .dark-mode + .theme-* — dynamic collage vibe
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const root = document.documentElement;
+
+            function setDarkMode(isDark) {
+                if (isDark) root.classList.add('dark-mode');
+                else root.classList.remove('dark-mode');
+                localStorage.setItem('darkMode', isDark);
+            }
+
+            function setTheme(theme) {
+                root.classList.remove('theme-teal', 'theme-amber', 'theme-rose');
+                if (theme && theme !== 'default') {
+                    root.classList.add(`theme-${theme}`);
+                    localStorage.setItem('theme', theme);
+                } else {
+                    localStorage.setItem('theme', 'default');
+                }
+            }
+
+            function updateButtons() {
+                const isDark = root.classList.contains('dark-mode');
+                const darkBtn = document.getElementById('darkModeToggle');
+                if (darkBtn) {
+                    darkBtn.innerHTML = isDark ? '<i class="fas fa-sun"></i> light mode' : '<i class="fas fa-moon"></i> dark mode';
+                    if (isDark) darkBtn.classList.add('active');
+                    else darkBtn.classList.remove('active');
+                }
+
+                const current = root.classList.contains('theme-teal') ? 'teal' :
+                               root.classList.contains('theme-amber') ? 'amber' :
+                               root.classList.contains('theme-rose') ? 'rose' : 'default';
+                
+                ['teal', 'amber', 'rose'].forEach(t => {
+                    const btn = document.getElementById(`theme${t.charAt(0).toUpperCase() + t.slice(1)}Btn`);
+                    if (btn) btn.classList.remove('active');
+                });
+                const resetBtn = document.getElementById('resetThemeBtn');
+                if (resetBtn) resetBtn.classList.remove('active');
+
+                if (current === 'teal') document.getElementById('themeTealBtn')?.classList.add('active');
+                else if (current === 'amber') document.getElementById('themeAmberBtn')?.classList.add('active');
+                else if (current === 'rose') document.getElementById('themeRoseBtn')?.classList.add('active');
+                else resetBtn?.classList.add('active');
+            }
+
+            // Load saved
+            if (localStorage.getItem('darkMode') === 'true') setDarkMode(true);
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme && savedTheme !== 'default') setTheme(savedTheme);
+
+            // Events
+            document.getElementById('darkModeToggle')?.addEventListener('click', () => {
+                setDarkMode(!root.classList.contains('dark-mode'));
+                updateButtons();
+            });
+            document.getElementById('themeTealBtn')?.addEventListener('click', () => { setTheme('teal'); updateButtons(); });
+            document.getElementById('themeAmberBtn')?.addEventListener('click', () => { setTheme('amber'); updateButtons(); });
+            document.getElementById('themeRoseBtn')?.addEventListener('click', () => { setTheme('rose'); updateButtons(); });
+            document.getElementById('resetThemeBtn')?.addEventListener('click', () => { setTheme('default'); updateButtons(); });
+
+            // Login
+            document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const user = document.getElementById('username').value.trim();
+                const pass = document.getElementById('password').value.trim();
+                let msg = !user && !pass ? '✂️ enter email and password' :
+                          user && !pass ? '🎨 add a password' :
+                          `📸 welcome ${user || 'creator'}!`;
+                
+                const toast = document.createElement('div');
+                toast.className = 'collage-toast';
+                toast.innerHTML = `<i class="fas fa-cut"></i> ${msg}`;
+                document.body.appendChild(toast);
+                setTimeout(() => { toast.remove(); }, 3000);
+                document.getElementById('password').value = '';
+            });
+
+            updateButtons();
+        })();
+    </script>
+</body>
+</html>

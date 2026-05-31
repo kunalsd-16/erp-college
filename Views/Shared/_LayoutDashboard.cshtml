@@ -1,0 +1,1442 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Collage Admin | @ViewData["Title"]</title>  
+<script src="~/js/jquery-3.7.0.min.js"></script> 
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" /> 
+<link href="~/css/bootstrap-icons.css" rel="stylesheet" />   
+    <link href="~/css/all.min.css" rel="stylesheet" /> 
+
+
+    <style>
+        :root {
+            --bg-body: #f5f3f0;
+            --sidebar-bg: #ffffff;
+            --sidebar-border: #e8e2d9;
+            --navbar-bg: #ffffff;
+            --text-primary: #1e1b18;
+            --text-secondary: #6b6258;
+            --text-muted: #9b9288;
+            --border-light: #ede8e2;
+            --hover-bg: #faf7f2;
+            --accent: #d9b48b;
+            --accent-hover: #c29a6b;
+            --icon-bg: #f0ebe4;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.06);
+            --dropdown-bg: #ffffff;
+            --transition: all 0.25s ease;
+            --navbar-height: 64px;
+            --right-sidebar-width: 280px;
+        }
+
+        .dark-mode {
+            --bg-body: #121317;
+            --sidebar-bg: #1a1d24;
+            --sidebar-border: #2a2e36;
+            --navbar-bg: #1a1d24;
+            --text-primary: #efede8;
+            --text-secondary: #a6a29a;
+            --text-muted: #6e6a63;
+            --border-light: #2a2e36;
+            --hover-bg: #252931;
+            --accent: #8f7a5c;
+            --accent-hover: #ac9373;
+            --icon-bg: #252931;
+            --dropdown-bg: #1e2229;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.2s ease;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 1030;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: transform 0.3s ease, width 0.2s ease;
+        }
+
+        body.layout-right .sidebar {
+            transform: translateX(-100%);
+        }
+        
+        body.layout-right .main-content {
+            margin-left: 0 !important;
+        }
+        
+        body.layout-right .sidebar-resize-handle {
+            display: none;
+        }
+
+        .sidebar-resize-handle {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            cursor: ew-resize;
+            background: transparent;
+            z-index: 1040;
+            transition: background 0.2s;
+        }
+        
+        .sidebar-resize-handle:hover {
+            background: var(--accent);
+            opacity: 0.5;
+        }
+        
+        .sidebar-resize-handle.active {
+            background: var(--accent);
+            opacity: 0.8;
+        }
+
+        body.resizing .sidebar,
+        body.resizing .main-content {
+            transition: none !important;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--border-light);
+            border-radius: 10px;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+        }
+
+        .sidebar.collapsed { width: 80px; }
+        .sidebar.collapsed .menu-text,
+        .sidebar.collapsed .logo-text,
+        .sidebar.collapsed .submenu-toggle { display: none; }
+        .sidebar.collapsed .menu-item { justify-content: center; padding: 12px; }
+        .sidebar.collapsed .menu-item i { margin-right: 0; font-size: 1.3rem; }
+        .sidebar.collapsed .logo-area { justify-content: center; padding: 1.2rem; }
+        
+        .sidebar.collapsed .nav-item.has-submenu { position: static; }
+        .sidebar.collapsed .nav-item.has-submenu .submenu {
+            position: fixed;
+            left: 80px;
+            top: auto;
+            background: var(--dropdown-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            min-width: 200px;
+            padding: 0.5rem 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border-light);
+            z-index: 9999;
+            max-height: none !important;
+            overflow: visible !important;
+            margin-left: 0;
+            display: block;
+            pointer-events: none;
+        }
+        .sidebar.collapsed .nav-item.has-submenu .submenu::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 20px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-right: 8px solid var(--dropdown-bg);
+            z-index: 10000;
+        }
+        .sidebar.collapsed .nav-item.has-submenu:hover .submenu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(8px);
+            pointer-events: auto;
+        }
+        .sidebar.collapsed .submenu li a {
+            padding: 8px 16px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sidebar.collapsed .submenu li a:hover {
+            background: var(--hover-bg);
+            padding-left: 20px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .logo:hover { transform: scale(1.02); }
+        .logo i { font-size: 1.5rem; color: var(--accent); }
+        .logo-text {
+            background: linear-gradient(135deg, var(--text-primary), var(--accent));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        
+        .collapse-btn {
+            background: var(--icon-bg);
+            border: none;
+            border-radius: 10px;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+        .collapse-btn:hover { background: var(--accent); color: white; transform: rotate(90deg); }
+
+        .nav-menu { padding: 1rem 0.5rem; }
+        .nav-item { margin-bottom: 4px; }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+        .menu-item:hover { background: var(--hover-bg); color: var(--accent); transform: translateX(5px); }
+        .menu-left { display: flex; align-items: center; gap: 12px; }
+        .menu-left i { width: 22px; font-size: 1rem; transition: all 0.3s ease; }
+        .menu-item:hover .menu-left i { transform: scale(1.1); }
+        .menu-text { font-weight: 500; font-size: 0.9rem; }
+        .submenu-toggle i { font-size: 0.7rem; transition: transform 0.2s; }
+
+        .submenu {
+            list-style: none;
+            padding-left: 2.5rem;
+            margin-top: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar:not(.collapsed) .nav-item.has-submenu:not(.open) .submenu {
+            max-height: 0 !important;
+            padding: 0;
+            margin: 0;
+            opacity: 0;
+        }
+        .nav-item.open .submenu {
+            max-height: 300px;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .submenu li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+        .submenu li a:hover {
+            background: var(--hover-bg);
+            color: var(--accent);
+            padding-left: 18px;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            transition: margin-left 0.2s ease;
+            min-height: 100vh;
+        }
+        .sidebar.collapsed ~ .main-content { margin-left: 80px; }
+
+        /* RIGHT SIDEBAR */
+        .right-sidebar {
+            width: var(--right-sidebar-width);
+            background: var(--sidebar-bg);
+            border-left: 1px solid var(--border-light);
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1030;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .right-sidebar.open { transform: translateX(0); }
+        body.layout-right .right-sidebar.open ~ .main-content { margin-right: var(--right-sidebar-width); }
+        
+        .right-sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .right-sidebar-header h5 { font-size: 1rem; font-weight: 600; margin: 0; color: var(--text-primary); }
+        .close-right-sidebar {
+            background: var(--icon-bg);
+            border: none;
+            border-radius: 10px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        .close-right-sidebar:hover { background: var(--accent); color: white; }
+        .right-sidebar-content { padding: 1rem; }
+        .right-sidebar-section { margin-bottom: 1.5rem; }
+        .right-sidebar-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+        .right-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 4px;
+        }
+        .right-menu-item:hover {
+            background: var(--hover-bg);
+            color: var(--accent);
+            transform: translateX(-5px);
+        }
+        .right-menu-item i { width: 20px; font-size: 1rem; }
+        .right-sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1029;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .right-sidebar-overlay.active { opacity: 1; visibility: visible; }
+
+        /* NAVBAR */
+        .navbar-custom {
+            background: var(--navbar-bg);
+            padding: 0.5rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            min-height: var(--navbar-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            transition: background 0.3s ease;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+        .navbar-center { flex: 1; display: flex; justify-content: center; }
+        .horizontal-nav {
+            display: flex;
+            gap: 0.25rem;
+            background: var(--hover-bg);
+            padding: 0.25rem;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+        }
+        .horizontal-nav-item { position: relative; }
+        .horizontal-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 32px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .horizontal-nav-link i { font-size: 0.9rem; }
+        .horizontal-nav-link:hover { background: var(--sidebar-bg); color: var(--accent); }
+        .horizontal-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--dropdown-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            min-width: 200px;
+            padding: 0.5rem 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border-light);
+            margin-top: 8px;
+            z-index: 1050;
+        }
+        .horizontal-nav-item:hover .horizontal-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .horizontal-dropdown a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+        .horizontal-nav {
+            display: none;
+            gap: 0.25rem;
+            background: var(--hover-bg);
+            padding: 0.25rem;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+        }
+        .layout-top .horizontal-nav {
+            display: flex;
+        }
+        .layout-left .horizontal-nav,
+        .layout-right .horizontal-nav {
+            display: none !important;
+        }
+        .layout-top .sidebar,
+        .layout-right .sidebar {
+            display: none !important;
+        }
+        .layout-left .sidebar {
+            display: block !important;
+        }
+        .layout-top .main-content,
+        .layout-right .main-content {
+            margin-left: 0 !important;
+        }
+        .layout-right .main-content {
+            margin-right: var(--right-sidebar-width) !important;
+        }
+        .layout-top .sidebar-resize-handle,
+        .layout-right .sidebar-resize-handle {
+            display: none !important;
+        }
+        .layout-mode-group {
+            display: flex;
+            gap: 0.35rem;
+            align-items: center;
+        }
+        .layout-mode-btn {
+            background: var(--icon-bg);
+            border: none;
+            border-radius: 12px;
+            padding: 0.55rem 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.82rem;
+        }
+        .layout-mode-btn.active,
+        .layout-mode-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+        .navbar-right { flex-shrink: 0; display: flex; align-items: center; gap: 12px; }
+        .welcome-text { font-size: 0.9rem; font-weight: 500; margin: 0; color: var(--text-primary); white-space: nowrap; }
+        .welcome-text span { font-weight: 600; color: var(--accent); }
+
+        .rtl-mode-btn {
+            background: var(--icon-bg);
+            border: none;
+            border-radius: 40px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        .rtl-mode-btn:hover { background: var(--accent); color: white; transform: rotate(90deg); }
+        .rtl-mode-btn.active { background: var(--accent); color: white; }
+
+        .user-dropdown { position: relative; }
+        .user-avatar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 40px;
+            background: var(--icon-bg);
+            transition: all 0.3s ease;
+            height: 48px;
+        }
+        .user-avatar:hover { background: var(--hover-bg); }
+        .avatar-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        .user-avatar:hover .avatar-icon { transform: rotate(360deg); }
+        .user-info { display: none; }
+        @@media (min-width: 768px) { .user-info { display: block; } }
+        .dropdown-menu-hover {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            background: var(--dropdown-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            width: 220px;
+            padding: 0.6rem 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.2s;
+            border: 1px solid var(--border-light);
+            z-index: 1050;
+        }
+        .user-dropdown:hover .dropdown-menu-hover {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(5px);
+        }
+        .dropdown-menu-hover a:hover {
+            background: var(--hover-bg);
+            padding-left: 28px !important;
+            color: var(--accent) !important;
+        }
+
+        .color-settings-circle {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            width: 52px;
+            height: 52px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 1050;
+            color: white;
+            font-size: 1.3rem;
+        }
+        .color-settings-circle:hover {
+            transform: scale(1.1) rotate(180deg);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .color-style-panel {
+            position: fixed;
+            right: 24px;
+            bottom: 90px;
+            width: 320px;
+            background: var(--sidebar-bg);
+            border-radius: 24px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            z-index: 1051;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            transform: scale(0.9) translateY(20px);
+            overflow: hidden;
+        }
+        .color-style-panel.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+        }
+        .panel-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .panel-header h5 { font-size: 1rem; font-weight: 600; margin: 0; color: var(--text-primary); }
+        .panel-header i { font-size: 1.2rem; color: var(--text-secondary); cursor: pointer; }
+        .panel-body { padding: 1.25rem; }
+        .color-option-section { margin-bottom: 1.5rem; }
+        .section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+        .wallpaper-picker {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--hover-bg);
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .wallpaper-preview {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 2px solid var(--border-light);
+        }
+        .wallpaper-text { flex: 1; }
+        .wallpaper-text span { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-primary); }
+        .wallpaper-text small { font-size: 0.7rem; color: var(--text-muted); }
+        .color-preview { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); border: 2px solid var(--border-light); }
+        .color-picker-input {
+            width: 100%;
+            height: 40px;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            background: var(--hover-bg);
+            cursor: pointer;
+            padding: 4px;
+        }
+        .preset-colors { display: flex; flex-wrap: wrap; gap: 12px; }
+        .preset-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        .preset-color:hover { transform: scale(1.1); }
+        .preset-color.active {
+            border-color: var(--text-primary);
+            box-shadow: 0 0 0 2px var(--bg-body);
+            transform: scale(1.1);
+        }
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+        .toggle-label { font-size: 0.85rem; color: var(--text-primary); }
+        .toggle-label small { display: block; font-size: 0.7rem; color: var(--text-muted); }
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background: var(--border-light);
+            border-radius: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .toggle.active { background: var(--accent); }
+        .toggle .toggle-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        .toggle.active .toggle-knob { left: 26px; }
+        .apply-note {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-light);
+        }
+        .page-content { padding: 1.5rem; }
+
+        @@media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease !important;
+            }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .main-content { margin-left: 0 !important; margin-right: 0 !important; }
+            .navbar-custom { padding: 0.75rem 1rem; min-height: 60px; }
+            .navbar-center { display: none; }
+            .welcome-text { display: none; }
+            .color-settings-circle { right: 16px; bottom: 16px; width: 44px; height: 44px; font-size: 1.1rem; }
+            .color-style-panel { right: 16px; bottom: 75px; width: 300px; }
+            .sidebar-resize-handle { display: none !important; }
+        }
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1025;
+        }
+        .mobile-overlay.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="d-flex position-relative">
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo-area ">
+                <a href="/Dashboard/dashboard" class="logo submenu-link" id="submenu-link">
+                    <i class="fas fa-layer-group"></i>
+                    <span class="logo-text">CollageSpace</span>
+                </a>
+            </div>
+            <div class="nav-menu">
+                <div class="nav-item">
+                    <a href="/Dashboard/dashboard" class="menu-item submenu-link" id="submenu-link">
+                        <div class="menu-left"><i class="fas fa-tachometer-alt"></i><span class="menu-text">Dashboard</span></div>
+                    </a>
+                </div>
+                <div class="nav-item has-submenu">
+                    <div class="menu-item">
+                        <div class="menu-left"><i class="fas fa-store"></i><span class="menu-text">Manage Master</span></div>
+                        <div class="submenu-toggle"><i class="fas fa-chevron-down"></i></div>
+                    </div>
+                    <ul class="submenu">
+                        <li class="submenu-link"><a href="/master/year-master" class="submenu-link " id="submenu-link"><i class="fas fa-box"></i>  Year Master </a></li> 
+                        <li class="submenu-link"><a href="/master/session-master" class="submenu-link " id="submenu-link"><i class="fas fa-tags"></i> Session Master</a></li>
+                        <li class="submenu-link"><a href="/master/course-master" class="submenu-link " id="submenu-link"><i class="fas fa-tags"></i> Course Master</a></li>
+                    </ul>
+                </div>
+                <div class="nav-item has-submenu">
+                    <div class="menu-item">
+                        <div class="menu-left"><i class="fas fa-shopping-cart"></i><span class="menu-text">Orders</span></div>
+                        <div class="submenu-toggle"><i class="fas fa-chevron-down"></i></div>
+                    </div>
+                    <ul class="submenu">
+                        <li><a href="/Orders/Index"><i class="fas fa-list"></i> Order List</a></li>
+                        <li><a href="/Orders/Shipments"><i class="fas fa-truck"></i> Shipments</a></li>
+                        <li><a href="/Orders/Returns"><i class="fas fa-undo-alt"></i> Returns</a></li>
+                    </ul>
+                </div>
+                <div class="nav-item" >
+                    <a href="/Analytics/Index" class="menu-item">
+                        <div class="menu-left"><i class="fas fa-chart-line"></i><span class="menu-text">Analytics</span></div>
+                    </a>
+                </div>
+                <div class="nav-item has-submenu">
+                    <div class="menu-item">
+                        <div class="menu-left"><i class="fas fa-cog"></i><span class="menu-text">Settings</span></div>
+                        <div class="submenu-toggle"><i class="fas fa-chevron-down"></i></div>
+                    </div>
+                    <ul class="submenu">
+                        <li><a href="/Settings/Profile"><i class="fas fa-user-shield"></i> Profile</a></li>
+                        <li><a href="/Settings/Appearance"><i class="fas fa-palette"></i> Appearance</a></li>
+                        <li><a href="/Settings/Notifications"><i class="fas fa-bell"></i> Notifications</a></li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+
+        <div class="sidebar-resize-handle" id="resizeHandle"></div>
+        <div class="right-sidebar-overlay" id="rightSidebarOverlay"></div>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="right-sidebar" id="rightSidebar">
+            <div class="right-sidebar-header">
+                <h5><i class="fas fa-sliders-h me-2"></i> Quick Panel</h5>
+                <button class="close-right-sidebar" id="closeRightSidebar"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="right-sidebar-content">
+                <div class="right-sidebar-section">
+                    <div class="right-sidebar-title">Navigation</div>
+                    <div id="rightSidebarNav"></div>
+                </div>
+                <div class="right-sidebar-section">
+                    <div class="right-sidebar-title">NOTIFICATIONS</div>
+                    <div class="right-menu-item"><i class="fas fa-bell"></i><span>All Notifications</span></div>
+                    <div class="right-menu-item"><i class="fas fa-envelope"></i><span>Messages</span></div>
+                    <div class="right-menu-item"><i class="fas fa-tasks"></i><span>Tasks</span></div>
+                </div>
+                <div class="right-sidebar-section">
+                    <div class="right-sidebar-title">ACCOUNT</div>
+                    <div class="right-menu-item"><i class="fas fa-user-circle"></i><span>My Profile</span></div>
+                    <div class="right-menu-item"><i class="fas fa-key"></i><span>Security</span></div>
+                    <div class="right-menu-item"><i class="fas fa-palette"></i><span>Appearance</span></div>
+                </div>
+                <div class="right-sidebar-section">
+                    <div class="right-sidebar-title">THEME</div>
+                    <div class="right-menu-item" id="darkModeToggleRight"><i class="fas fa-moon"></i><span>Dark Mode</span></div>
+                </div>
+                <div class="right-sidebar-section">
+                    <div class="right-sidebar-title">LAYOUT</div>
+                    <div class="right-menu-item" id="rtlModeToggle"><i class="fas fa-columns"></i><span>Right Layout</span></div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="mobile-overlay" id="mobileOverlay"></div>
+
+        <div class="main-content w-100" id="mainContent">
+            <nav class="navbar-custom" id="mainNavbar">
+                <div class="navbar-left">
+                    <button class="collapse-btn d-md-none" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+                    <button class="collapse-btn" id="collapseSidebarBtn"><i class="fas fa-chevron-left"></i></button>
+                    <div class="layout-mode-group">
+                        <button type="button" class="layout-mode-btn" id="layoutLeftBtn" data-mode="left"><i class="fas fa-bars"></i> Left</button>
+                        <button type="button" class="layout-mode-btn" id="layoutTopBtn" data-mode="top"><i class="fas fa-grip-horizontal"></i> Top</button>
+                        <button type="button" class="layout-mode-btn" id="layoutRightBtn" data-mode="right"><i class="fas fa-columns"></i> Right</button>
+                    </div>
+                    <h5 class="welcome-text mb-0">Welcome back, <span id="greetName">Alex</span></h5>
+                </div>
+
+                <div class="navbar-center">
+                    <div class="horizontal-nav">
+                        <div class="horizontal-nav-item"><a href="/Dashboard/Index" class="horizontal-nav-link"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></div>
+                        <div class="horizontal-nav-item">
+                            <div class="horizontal-nav-link"><i class="fas fa-store"></i><span>Products</span><i class="fas fa-chevron-down ms-1" style="font-size:0.7rem"></i></div>
+                            <div class="horizontal-dropdown">
+                                <a href="/Products/Index"><i class="fas fa-box"></i> All Products</a>
+                                <a href="/Products/Create"><i class="fas fa-plus-circle"></i> Add New</a>
+                                <a href="/Products/Categories"><i class="fas fa-tags"></i> Categories</a>
+                            </div>
+                        </div>
+                        <div class="horizontal-nav-item">
+                            <div class="horizontal-nav-link"><i class="fas fa-shopping-cart"></i><span>Orders</span><i class="fas fa-chevron-down ms-1" style="font-size:0.7rem"></i></div>
+                            <div class="horizontal-dropdown">
+                                <a href="/Orders/Index"><i class="fas fa-list"></i> Order List</a>
+                                <a href="/Orders/Shipments"><i class="fas fa-truck"></i> Shipments</a>
+                                <a href="/Orders/Returns"><i class="fas fa-undo-alt"></i> Returns</a>
+                            </div>
+                        </div>
+                        <div class="horizontal-nav-item"><a href="/Analytics/Index" class="horizontal-nav-link"><i class="fas fa-chart-line"></i><span>Analytics</span></a></div>
+                        <div class="horizontal-nav-item">
+                            <div class="horizontal-nav-link"><i class="fas fa-cog"></i><span>Settings</span><i class="fas fa-chevron-down ms-1" style="font-size:0.7rem"></i></div>
+                            <div class="horizontal-dropdown">
+                                <a href="/Settings/Profile"><i class="fas fa-user-shield"></i> Profile</a>
+                                <a href="/Settings/Appearance"><i class="fas fa-palette"></i> Appearance</a>
+                                <a href="/Settings/Notifications"><i class="fas fa-bell"></i> Notifications</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="navbar-right"> 
+                    <div class="user-dropdown">
+                        <div class="user-avatar">
+                            <div class="avatar-icon"><i class="fas fa-user-circle"></i></div>
+                            <div class="user-info"><span>Alex Morgan</span><br><small>admin@collage.space</small></div>
+                            <i class="fas fa-chevron-down ms-1" style="font-size:0.7rem"></i>
+                        </div>
+                        <div class="dropdown-menu-hover">
+                            <a href="/Account/Profile" class="d-flex align-items-center gap-2 p-2 text-decoration-none" style="color:var(--text-secondary)"><i class="fas fa-id-card"></i> My Profile</a>
+                            <a href="/Account/ChangePassword" class="d-flex align-items-center gap-2 p-2 text-decoration-none" style="color:var(--text-secondary)"><i class="fas fa-key"></i> Change Password</a>
+                            <hr class="my-1" style="background:var(--border-light)">
+                            <a href="/Account/Logout" id="logoutBtn" class="d-flex align-items-center gap-2 p-2 text-decoration-none" style="color:var(--text-secondary)"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="page-content main-contents" id="mainContents">
+                @RenderBody()
+            </div>
+             
+        </div>
+    </div>
+
+    <div class="color-settings-circle" id="colorSettingsBtn"><i class="fas fa-palette"></i></div>
+
+    <div class="color-style-panel" id="colorStylePanel">
+        <div class="panel-header"><h5><i class="fas fa-palette me-2"></i> Color and style</h5><i class="fas fa-times" id="closePanelBtn"></i></div>
+        <div class="panel-body">
+            <div class="color-option-section">
+                <div class="section-title">PICK COLOR FROM WALLPAPER</div>
+                <div class="wallpaper-picker" id="wallpaperPicker">
+                    <div class="wallpaper-preview" id="wallpaperPreview"></div>
+                    <div class="wallpaper-text"><span>Change wallpaper</span><small>Click to upload or select wallpaper</small></div>
+                    <div class="color-preview" id="wallpaperColorPreview"></div>
+                </div>
+                <input type="file" id="wallpaperInput" accept="image/*" style="display:none">
+                <input type="color" id="colorPickerInput" class="color-picker-input mt-2" value="#d9b48b">
+            </div>
+            <div class="color-option-section">
+                <div class="section-title">SYSTEM AND APP UI COLOR</div>
+                <div class="preset-colors" id="presetColors">
+                    <div class="preset-color" data-color="#d9b48b" style="background:#d9b48b"></div>
+                    <div class="preset-color" data-color="#5d9b90" style="background:#5d9b90"></div>
+                    <div class="preset-color" data-color="#cb9e5c" style="background:#cb9e5c"></div>
+                    <div class="preset-color" data-color="#b46b7c" style="background:#b46b7c"></div>
+                    <div class="preset-color" data-color="#7c6b9e" style="background:#7c6b9e"></div>
+                    <div class="preset-color" data-color="#dc2626" style="background:#dc2626"></div>
+                    <div class="preset-color" data-color="#3b82f6" style="background:#3b82f6"></div>
+                    <div class="preset-color" data-color="#db2777" style="background:#db2777"></div>
+                    <div class="preset-color" data-color="#fbbf24" style="background:#fbbf24"></div>
+                    <div class="preset-color" data-color="#0d9488" style="background:#0d9488"></div>
+                </div>
+            </div>
+            <div class="color-option-section">
+                <div class="toggle-switch">
+                    <div class="toggle-label">Apply color to icons<small>The color applies only to compatible app interfaces and icons</small></div>
+                    <div class="toggle" id="applyToIconsToggle"><div class="toggle-knob"></div></div>
+                </div>
+            </div>
+            <div class="apply-note"><i class="fas fa-info-circle me-1"></i> The color applies only to compatible app interfaces and icons</div>
+        </div>
+    </div> 
+  
+<script src="~/js/ajax-nav-master.js"></script>
+<script>
+        (function() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const resizeHandle = document.getElementById('resizeHandle');
+            const collapseBtn = document.getElementById('collapseSidebarBtn');
+            const rightSidebar = document.getElementById('rightSidebar');
+            const rightSidebarOverlay = document.getElementById('rightSidebarOverlay');
+            const closeRightSidebar = document.getElementById('closeRightSidebar');
+            const rtlModeBtn = document.getElementById('rtlModeBtn');
+            const rtlModeToggle = document.getElementById('rtlModeToggle');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileOverlay = document.getElementById('mobileOverlay');
+            
+            let isResizing = false;
+            let startX = 0;
+            let startWidth = 0;
+            const MIN_WIDTH = 200, MAX_WIDTH = 450, COLLAPSED_WIDTH = 80;
+            let savedWidth = localStorage.getItem('sidebarWidth') ? parseInt(localStorage.getItem('sidebarWidth')) : 280;
+            let isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            
+            const horizontalNav = document.querySelector('.horizontal-nav');
+            const rightSidebarNav = document.getElementById('rightSidebarNav');
+            const layoutLeftBtn = document.getElementById('layoutLeftBtn');
+            const layoutTopBtn = document.getElementById('layoutTopBtn');
+            const layoutRightBtn = document.getElementById('layoutRightBtn');
+            const navMenu = document.querySelector('.nav-menu');
+
+            let currentLayout = localStorage.getItem('layoutMode') || 'left';
+
+            function updateLayoutButtons(mode) {
+                [layoutLeftBtn, layoutTopBtn, layoutRightBtn].forEach(btn => {
+                    if (!btn) return;
+                    btn.classList.toggle('active', btn.dataset.mode === mode);
+                });
+                if (rtlModeBtn) rtlModeBtn.classList.toggle('active', mode === 'right');
+            }
+
+            function applyLayoutMode(mode, save = true) {
+                currentLayout = mode;
+                document.body.classList.remove('layout-left', 'layout-top', 'layout-right');
+                document.body.classList.add(`layout-${mode}`);
+                updateLayoutButtons(mode);
+                if (mode === 'left') {
+                    sidebar.style.display = '';
+                    rightSidebar.classList.remove('open');
+                    mainContent.style.marginRight = '0';
+                    if (!isCollapsed) {
+                        sidebar.style.width = savedWidth + 'px';
+                        mainContent.style.marginLeft = savedWidth + 'px';
+                        resizeHandle.style.left = savedWidth + 'px';
+                    } else {
+                        sidebar.style.width = COLLAPSED_WIDTH + 'px';
+                        mainContent.style.marginLeft = COLLAPSED_WIDTH + 'px';
+                        resizeHandle.style.left = COLLAPSED_WIDTH + 'px';
+                    }
+                    if (collapseBtn) collapseBtn.style.display = window.innerWidth > 768 ? 'flex' : 'none';
+                } else if (mode === 'top') {
+                    sidebar.style.display = 'none';
+                    rightSidebar.classList.remove('open');
+                    mainContent.style.marginLeft = '0';
+                    mainContent.style.marginRight = '0';
+                    if (collapseBtn) collapseBtn.style.display = 'none';
+                } else if (mode === 'right') {
+                    sidebar.style.display = 'none';
+                    rightSidebar.classList.add('open');
+                    mainContent.style.marginLeft = '0';
+                    mainContent.style.marginRight = 'var(--right-sidebar-width)';
+                    if (collapseBtn) collapseBtn.style.display = 'none';
+                }
+                if (save) localStorage.setItem('layoutMode', mode);
+            }
+
+            function buildHorizontalNav() {
+                if (!navMenu || !horizontalNav) return;
+                horizontalNav.innerHTML = '';
+                Array.from(navMenu.children).forEach(item => {
+                    const menuItem = item.querySelector('.menu-item');
+                    if (!menuItem) return;
+                    const iconHtml = menuItem.querySelector('.menu-left i')?.outerHTML || '';
+                    const text = menuItem.querySelector('.menu-text')?.textContent.trim() || menuItem.textContent.trim();
+                    if (item.classList.contains('has-submenu')) {
+                        const horizontalItem = document.createElement('div');
+                        horizontalItem.className = 'horizontal-nav-item';
+                        const navLink = document.createElement('div');
+                        navLink.className = 'horizontal-nav-link';
+                        navLink.innerHTML = `${iconHtml}<span>${text}</span><i class="fas fa-chevron-down ms-1" style="font-size:0.7rem"></i>`;
+                        const dropdown = document.createElement('div');
+                        dropdown.className = 'horizontal-dropdown';
+                        item.querySelectorAll('.submenu li a').forEach(sub => {
+                            const clone = sub.cloneNode(true);
+                            clone.style.display = 'flex';
+                            clone.style.alignItems = 'center';
+                            clone.style.gap = '10px';
+                            clone.style.color = 'inherit';
+                            clone.style.textDecoration = 'none';
+                            dropdown.appendChild(clone);
+                        });
+                        horizontalItem.appendChild(navLink);
+                        horizontalItem.appendChild(dropdown);
+                        horizontalNav.appendChild(horizontalItem);
+                    } else {
+                        const link = menuItem.closest('a') ? menuItem.closest('a').cloneNode(true) : null;
+                        if (link) {
+                            link.className = 'horizontal-nav-link';
+                            horizontalNav.appendChild(link);
+                        }
+                    }
+                });
+            }
+
+            function buildRightSidebarNav() {
+                if (!navMenu || !rightSidebarNav) return;
+                rightSidebarNav.innerHTML = '';
+                Array.from(navMenu.children).forEach(item => {
+                    const menuItem = item.querySelector('.menu-item');
+                    if (!menuItem) return;
+                    const iconHtml = menuItem.querySelector('.menu-left i')?.outerHTML || '';
+                    const text = menuItem.querySelector('.menu-text')?.textContent.trim() || menuItem.textContent.trim();
+                    if (item.classList.contains('has-submenu')) {
+                        const sectionTitle = document.createElement('div');
+                        sectionTitle.className = 'right-sidebar-title';
+                        sectionTitle.textContent = text;
+                        rightSidebarNav.appendChild(sectionTitle);
+                        item.querySelectorAll('.submenu li a').forEach(sub => {
+                            const clone = sub.cloneNode(true);
+                            clone.className = 'right-menu-item';
+                            rightSidebarNav.appendChild(clone);
+                        });
+                    } else {
+                        const link = menuItem.closest('a') ? menuItem.closest('a').cloneNode(true) : null;
+                        if (link) {
+                            link.className = 'right-menu-item';
+                            rightSidebarNav.appendChild(link);
+                        }
+                    }
+                });
+            }
+
+            function attachLayoutModeButtons() {
+                [layoutLeftBtn, layoutTopBtn, layoutRightBtn].forEach(btn => {
+                    if (!btn) return;
+                    btn.addEventListener('click', () => applyLayoutMode(btn.dataset.mode));
+                });
+                if (rtlModeBtn) rtlModeBtn.addEventListener('click', () => applyLayoutMode('right'));
+                if (rtlModeToggle) rtlModeToggle.addEventListener('click', () => applyLayoutMode('right'));
+            }
+
+            function closeRightSidebarFn() {
+                applyLayoutMode('left');
+                if (rightSidebarOverlay) rightSidebarOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+            if (closeRightSidebar) closeRightSidebar.addEventListener('click', closeRightSidebarFn);
+            if (rightSidebarOverlay) rightSidebarOverlay.addEventListener('click', closeRightSidebarFn);
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && rightSidebar.classList.contains('open')) closeRightSidebarFn();
+            });
+            
+            // ========== LEFT SIDEBAR RESIZE ==========
+            function setSidebarWidth(width) {
+                width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
+                if (currentLayout === 'left') {
+                    sidebar.style.width = width + 'px';
+                    mainContent.style.marginLeft = width + 'px';
+                    resizeHandle.style.left = width + 'px';
+                }
+                if (!isCollapsed) localStorage.setItem('sidebarWidth', width);
+            }
+            
+            function applyCollapseState() {
+                if (isCollapsed) {
+                    sidebar.classList.add('collapsed');
+                    if (currentLayout === 'left') {
+                        sidebar.style.width = COLLAPSED_WIDTH + 'px';
+                        mainContent.style.marginLeft = COLLAPSED_WIDTH + 'px';
+                        resizeHandle.style.left = COLLAPSED_WIDTH + 'px';
+                    }
+                    const icon = collapseBtn?.querySelector('i');
+                    if (icon) { icon.classList.remove('fa-chevron-left'); icon.classList.add('fa-chevron-right'); }
+                } else {
+                    sidebar.classList.remove('collapsed');
+                    if (currentLayout === 'left') {
+                        sidebar.style.width = savedWidth + 'px';
+                        mainContent.style.marginLeft = savedWidth + 'px';
+                        resizeHandle.style.left = savedWidth + 'px';
+                    }
+                    const icon = collapseBtn?.querySelector('i');
+                    if (icon) { icon.classList.remove('fa-chevron-right'); icon.classList.add('fa-chevron-left'); }
+                }
+                localStorage.setItem('sidebarCollapsed', isCollapsed);
+            }
+            
+            resizeHandle.addEventListener('mousedown', function(e) {
+                if (window.innerWidth <= 768) return;
+                if (isCollapsed || currentLayout !== 'left') return;
+                isResizing = true;
+                startX = e.clientX;
+                startWidth = sidebar.offsetWidth;
+                document.body.classList.add('resizing');
+                document.body.style.cursor = 'ew-resize';
+                document.body.style.userSelect = 'none';
+                resizeHandle.classList.add('active');
+                e.preventDefault();
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (!isResizing) return;
+                let newWidth = startWidth + (e.clientX - startX);
+                newWidth = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, newWidth));
+                sidebar.style.width = newWidth + 'px';
+                if (currentLayout === 'left') mainContent.style.marginLeft = newWidth + 'px';
+                resizeHandle.style.left = newWidth + 'px';
+                savedWidth = newWidth;
+                if (!isCollapsed) localStorage.setItem('sidebarWidth', savedWidth);
+            });
+            
+            document.addEventListener('mouseup', function() {
+                if (!isResizing) return;
+                isResizing = false;
+                document.body.classList.remove('resizing');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+                resizeHandle.classList.remove('active');
+            });
+            
+            function toggleCollapse() {
+                if (currentLayout !== 'left') return;
+                isCollapsed = !isCollapsed;
+                applyCollapseState();
+                if (isCollapsed) {
+                    document.querySelectorAll('.nav-item.has-submenu.open').forEach(item => {
+                        item.classList.remove('open');
+                        const toggleIcon = item.querySelector('.submenu-toggle i');
+                        if (toggleIcon) toggleIcon.style.transform = 'rotate(0deg)';
+                    });
+                    setTimeout(() => positionCollapsedSubmenu(), 100);
+                }
+            }
+            
+            if (collapseBtn) collapseBtn.addEventListener('click', toggleCollapse);
+            
+            if (isCollapsed) {
+                sidebar.classList.add('collapsed');
+                if (currentLayout === 'left') {
+                    sidebar.style.width = COLLAPSED_WIDTH + 'px';
+                    mainContent.style.marginLeft = COLLAPSED_WIDTH + 'px';
+                    resizeHandle.style.left = COLLAPSED_WIDTH + 'px';
+                }
+            } else {
+                if (currentLayout === 'left') {
+                    sidebar.style.width = savedWidth + 'px';
+                    mainContent.style.marginLeft = savedWidth + 'px';
+                    resizeHandle.style.left = savedWidth + 'px';
+                }
+            }
+            
+            function initSubmenuToggle() {
+                document.querySelectorAll('.nav-item.has-submenu').forEach(item => {
+                    const menuItem = item.querySelector('.menu-item');
+                    const toggleIcon = item.querySelector('.submenu-toggle i');
+                    if (menuItem && !menuItem.hasAttribute('data-listener')) {
+                        menuItem.setAttribute('data-listener', 'true');
+                        menuItem.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (sidebar.classList.contains('collapsed')) return;
+                            document.querySelectorAll('.nav-item.has-submenu').forEach(other => {
+                                if (other !== item && other.classList.contains('open')) {
+                                    other.classList.remove('open');
+                                    const otherIcon = other.querySelector('.submenu-toggle i');
+                                    if (otherIcon) otherIcon.style.transform = 'rotate(0deg)';
+                                }
+                            });
+                            if (item.classList.contains('open')) {
+                                item.classList.remove('open');
+                                if (toggleIcon) toggleIcon.style.transform = 'rotate(0deg)';
+                            } else {
+                                item.classList.add('open');
+                                if (toggleIcon) toggleIcon.style.transform = 'rotate(180deg)';
+                            }
+                        });
+                    }
+                });
+            }
+            
+            function positionCollapsedSubmenu() {
+                if (!sidebar.classList.contains('collapsed')) return;
+                document.querySelectorAll('.sidebar.collapsed .nav-item.has-submenu').forEach(item => {
+                    const submenu = item.querySelector('.submenu');
+                    if (!submenu) return;
+                    if (item._mouseEnterHandler) item.removeEventListener('mouseenter', item._mouseEnterHandler);
+                    const handler = function(e) {
+                        const rect = this.getBoundingClientRect();
+                        const height = submenu.offsetHeight;
+                        let topPos = rect.top;
+                        if (topPos + height > window.innerHeight) topPos = window.innerHeight - height - 10;
+                        if (topPos < 10) topPos = 10;
+                        submenu.style.top = `${topPos}px`;
+                        submenu.style.left = `80px`;
+                    };
+                    item._mouseEnterHandler = handler;
+                    item.addEventListener('mouseenter', handler);
+                });
+            }
+            
+            initSubmenuToggle();
+            positionCollapsedSubmenu();
+            
+            window.addEventListener('resize', () => {
+                if (sidebar.classList.contains('collapsed')) positionCollapsedSubmenu();
+                if (window.innerWidth <= 768) {
+                    if (currentLayout === 'left') mainContent.style.marginLeft = '0px';
+                } else if (currentLayout === 'left') {
+                    mainContent.style.marginLeft = isCollapsed ? COLLAPSED_WIDTH + 'px' : savedWidth + 'px';
+                }
+                if (currentLayout === 'top' || currentLayout === 'right') {
+                    mainContent.style.marginLeft = '0px';
+                }
+            });
+            
+            // ========== MOBILE MENU FIX ==========
+            function handleMobileSidebar() {
+                const isMobile = window.innerWidth <= 768;
+                if (isMobile) {
+                    if (mobileMenuBtn) {
+                        mobileMenuBtn.style.display = 'flex';
+                        // Clean click handler
+                        mobileMenuBtn.onclick = function(e) {
+                            e.stopPropagation();
+                            sidebar.classList.add('mobile-open');
+                            if (mobileOverlay) mobileOverlay.classList.add('active');
+                        };
+                    }
+                    if (collapseBtn) collapseBtn.style.display = 'none';
+                    if (mobileOverlay) {
+                        mobileOverlay.onclick = function() {
+                            sidebar.classList.remove('mobile-open');
+                            mobileOverlay.classList.remove('active');
+                        };
+                    }
+                } else {
+                    if (mobileMenuBtn) mobileMenuBtn.style.display = 'none';
+                    if (collapseBtn) collapseBtn.style.display = 'flex';
+                    sidebar.classList.remove('mobile-open');
+                    if (mobileOverlay) mobileOverlay.classList.remove('active');
+                }
+            }
+            
+            buildHorizontalNav();
+            buildRightSidebarNav();
+            attachLayoutModeButtons();
+            applyLayoutMode(currentLayout, false);
+            handleMobileSidebar();
+            window.addEventListener('resize', handleMobileSidebar);
+            
+            // ========== COLOR FUNCTIONS ==========
+            const root = document.documentElement;
+            const colorPickerInput = document.getElementById('colorPickerInput');
+            const applyToIconsToggle = document.getElementById('applyToIconsToggle');
+            const presetColors = document.querySelectorAll('.preset-color');
+            const wallpaperColorPreview = document.getElementById('wallpaperColorPreview');
+            const wallpaperInput = document.getElementById('wallpaperInput');
+            const wallpaperPicker = document.getElementById('wallpaperPicker');
+            const wallpaperPreview = document.getElementById('wallpaperPreview');
+            const colorSettingsBtn = document.getElementById('colorSettingsBtn');
+            const colorStylePanel = document.getElementById('colorStylePanel');
+            const closePanelBtn = document.getElementById('closePanelBtn');
+            
+            let applyToIcons = localStorage.getItem('applyToIcons') === 'true';
+            let currentAccent = localStorage.getItem('customAccentColor') || '#d9b48b';
+            
+            function applyAccentColor(color) {
+                root.style.setProperty('--accent', color);
+                root.style.setProperty('--accent-hover', color);
+                localStorage.setItem('customAccentColor', color);
+                currentAccent = color;
+                if (wallpaperColorPreview) wallpaperColorPreview.style.background = color;
+                presetColors.forEach(p => {
+                    if (p.getAttribute('data-color') === color) p.classList.add('active');
+                    else p.classList.remove('active');
+                });
+                if (applyToIcons) applyToIconsMode(true);
+            }
+            
+            function applyToIconsMode(enable) {
+                applyToIcons = enable;
+                localStorage.setItem('applyToIcons', enable);
+                if (applyToIconsToggle) {
+                    if (enable) applyToIconsToggle.classList.add('active');
+                    else applyToIconsToggle.classList.remove('active');
+                }
+                const icons = document.querySelectorAll('.menu-left i, .logo i, .submenu li a i, .collapse-btn i, .horizontal-nav-link i, .right-menu-item i');
+                if (enable) icons.forEach(icon => icon.style.color = currentAccent);
+                else icons.forEach(icon => icon.style.color = '');
+            }
+            
+            if (applyToIconsToggle) applyToIconsToggle.addEventListener('click', () => applyToIconsMode(!applyToIcons));
+            if (colorPickerInput) colorPickerInput.addEventListener('change', (e) => applyAccentColor(e.target.value));
+            presetColors.forEach(preset => {
+                preset.addEventListener('click', () => {
+                    const color = preset.getAttribute('data-color');
+                    applyAccentColor(color);
+                    if (colorPickerInput) colorPickerInput.value = color;
+                });
+            });
+            if (wallpaperPicker) wallpaperPicker.addEventListener('click', () => wallpaperInput.click());
+            if (wallpaperInput) {
+                wallpaperInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(ev) {
+                            const img = new Image();
+                            img.onload = function() {
+                                const canvas = document.createElement('canvas');
+                                canvas.width = img.width;
+                                canvas.height = img.height;
+                                const ctx = canvas.getContext('2d');
+                                ctx.drawImage(img, 0, 0);
+                                const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                                let r = 0, g = 0, b = 0;
+                                for (let i = 0; i < data.length; i += 4) {
+                                    r += data[i];
+                                    g += data[i + 1];
+                                    b += data[i + 2];
+                                }
+                                const count = data.length / 4;
+                                const hex = '#' + ((1 << 24) + (Math.floor(r / count) << 16) + (Math.floor(g / count) << 8) + Math.floor(b / count)).toString(16).slice(1);
+                                applyAccentColor(hex);
+                                if (colorPickerInput) colorPickerInput.value = hex;
+                                if (wallpaperPreview) {
+                                    wallpaperPreview.style.backgroundImage = `url(${ev.target.result})`;
+                                    wallpaperPreview.style.backgroundSize = 'cover';
+                                }
+                            };
+                            img.src = ev.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            if (localStorage.getItem('customAccentColor')) applyAccentColor(localStorage.getItem('customAccentColor'));
+            applyToIconsMode(applyToIcons);
+            
+            if (colorSettingsBtn && colorStylePanel) {
+                colorSettingsBtn.addEventListener('click', (e) => { e.stopPropagation(); colorStylePanel.classList.toggle('active'); });
+                if (closePanelBtn) closePanelBtn.addEventListener('click', () => colorStylePanel.classList.remove('active'));
+                document.addEventListener('click', (e) => {
+                    if (!colorSettingsBtn.contains(e.target) && !colorStylePanel.contains(e.target)) colorStylePanel.classList.remove('active');
+                });
+            }
+            
+            // Dark Mode
+            const darkModeToggleRight = document.getElementById('darkModeToggleRight');
+            if (darkModeToggleRight) {
+                darkModeToggleRight.addEventListener('click', () => {
+                    document.body.classList.toggle('dark-mode');
+                    const isDark = document.body.classList.contains('dark-mode');
+                    localStorage.setItem('darkMode', isDark);
+                    const icon = darkModeToggleRight.querySelector('i');
+                    if (icon) {
+                        if (isDark) {
+                            icon.classList.remove('fa-moon');
+                            icon.classList.add('fa-sun');
+                            darkModeToggleRight.querySelector('span').innerText = 'Light Mode';
+                        } else {
+                            icon.classList.remove('fa-sun');
+                            icon.classList.add('fa-moon');
+                            darkModeToggleRight.querySelector('span').innerText = 'Dark Mode';
+                        }
+                    }
+                });
+            }
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+                if (darkModeToggleRight && darkModeToggleRight.querySelector('i')) {
+                    darkModeToggleRight.querySelector('i').classList.remove('fa-moon');
+                    darkModeToggleRight.querySelector('i').classList.add('fa-sun');
+                    darkModeToggleRight.querySelector('span').innerText = 'Light Mode';
+                }
+            }
+            
+            const greetSpan = document.getElementById('greetName');
+            if (greetSpan) {
+                const hour = new Date().getHours();
+                greetSpan.innerText = `Alex (${hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'})`;
+            }
+            
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) logoutBtn.addEventListener('click', (e) => { e.preventDefault(); alert("Logout simulation complete."); });
+        })();
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

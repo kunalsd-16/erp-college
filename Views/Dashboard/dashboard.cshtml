@@ -1,0 +1,590 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_LayoutDashboard.cshtml";
+}
+
+
+<!-- Chart.js -->
+
+<style>
+    /* Custom Collage Theme Overrides */
+    :root {
+    --collage-accent: var(--accent, #d9b48b);
+    --collage-border: var(--border-light, #ede8e2);
+    }
+
+    /* Stats Cards */
+    .stat-card {
+    background: var(--sidebar-bg);
+    border-radius: 20px;
+    padding: 1.25rem;
+    border: 1px solid var(--border-light);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    }
+
+    .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--accent);
+    }
+
+    .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    }
+
+    .stat-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--accent);
+    opacity: 0.15;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    }
+
+    .stat-icon i, .stat-icon .bi {
+    font-size: 1.5rem;
+    color: var(--accent);
+    opacity: 1;
+    }
+
+    .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0.5rem 0;
+    }
+
+    .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    }
+
+    .stat-change {
+    font-size: 0.7rem;
+    margin-top: 0.5rem;
+    color: var(--accent);
+    }
+
+    /* Chart Cards */
+    .chart-card {
+    background: var(--sidebar-bg);
+    border-radius: 20px;
+    padding: 1.25rem;
+    border: 1px solid var(--border-light);
+    transition: all 0.3s ease;
+    height: 100%;
+    }
+
+    .chart-card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    }
+
+    .chart-card h3 i, .chart-card h3 .bi {
+    color: var(--accent);
+    font-size: 1.1rem;
+    }
+
+    canvas {
+    max-height: 280px;
+    width: 100%;
+    }
+
+    /* Recent Table - Mobile Responsive */
+    .recent-table {
+    background: var(--sidebar-bg);
+    border-radius: 20px;
+    border: 1px solid var(--border-light);
+    overflow-x: auto;
+    }
+
+    .recent-table h3 {
+    padding: 1rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    }
+
+    .table {
+    margin-bottom: 0;
+    }
+
+    .table th {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    border-bottom-color: var(--border-light);
+    background: transparent;
+    padding: 0.85rem 1rem;
+    }
+
+    .table td {
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-bottom-color: var(--border-light);
+    }
+
+    /* Status Badges */
+    .status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    font-weight: 500;
+    }
+
+    .status-active {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    }
+
+    .status-pending {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    }
+
+    .status-graduated {
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+    }
+
+    /* ========== FULL MOBILE RESPONSIVE ========== */
+    @@media (max-width: 768px) {
+    .stat-value {
+    font-size: 1.25rem;
+    }
+        
+    .stat-icon {
+    width: 40px;
+    height: 40px;
+    }
+        
+    .stat-icon i, .stat-icon .bi {
+    font-size: 1.25rem;
+    }
+        
+    .chart-card {
+    padding: 1rem;
+    }
+        
+    .chart-card h3 {
+    font-size: 0.85rem;
+    }
+        
+    canvas {
+    max-height: 220px;
+    }
+        
+    .table th, .table td {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.7rem;
+    }
+        
+    .recent-table h3 {
+    padding: 0.85rem 1rem;
+    font-size: 0.85rem;
+    }
+        
+    .status-badge {
+    padding: 3px 8px;
+    font-size: 0.6rem;
+    }
+    }
+
+    @@media (max-width: 576px) {
+    .stat-card {
+    padding: 1rem;
+    }
+        
+    .stat-value {
+    font-size: 1.1rem;
+    }
+        
+    .stat-label {
+    font-size: 0.65rem;
+    }
+        
+    .stat-change {
+    font-size: 0.6rem;
+    }
+        
+    .chart-card h3 {
+    font-size: 0.75rem;
+    }
+        
+    canvas {
+    max-height: 200px;
+    }
+        
+    .table th, .table td {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.65rem;
+    }
+        
+    .table td i, .table td .bi {
+    font-size: 0.7rem;
+    }
+    }
+
+    /* Ultra Small Devices */
+    @@media (max-width: 400px) {
+    .dashboard-stats {
+    gap: 0.75rem;
+    }
+        
+    .stat-card {
+    padding: 0.85rem;
+    }
+        
+    .stat-value {
+    font-size: 1rem;
+    }
+        
+    .chart-grid {
+    gap: 1rem;
+    }
+    }
+</style>
+
+<!-- Dashboard Content -->
+<div class="container-fluid px-0">
+    <!-- Stats Cards Row - Full Responsive Grid -->
+    <div class="row g-3 mb-4 dashboard-stats">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-value">1,284</div>
+                <div class="stat-label">Total Students</div>
+                <div class="stat-change"><i class="fas fa-arrow-up"></i> +124 this year</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chalkboard-user"></i>
+                </div>
+                <div class="stat-value">48</div>
+                <div class="stat-label">Active Courses</div>
+                <div class="stat-change"><i class="fas fa-arrow-up"></i> +6 new</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="stat-value">32</div>
+                <div class="stat-label">Faculty Members</div>
+                <div class="stat-change"><i class="fas fa-arrow-up"></i> +3 joined</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-value">89%</div>
+                <div class="stat-label">Attendance Rate</div>
+                <div class="stat-change"><i class="fas fa-arrow-up"></i> +5% vs last sem</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row g-3 mb-4 chart-grid">
+        <div class="col-12 col-lg-6">
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-line"></i> Student Enrollment (Last 6 Months)</h3>
+                <canvas id="enrollmentChart"></canvas>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-pie"></i> Course Distribution</h3>
+                <canvas id="coursesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row g-3 mb-4 chart-grid">
+        <div class="col-12 col-lg-6">
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-bar"></i> Department-wise Students</h3>
+                <canvas id="departmentChart"></canvas>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-radar"></i> Student Performance</h3>
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities Table - Horizontal Scroll on Mobile -->
+    <div class="recent-table">
+        <h3><i class="fas fa-clock"></i> Recent Student Activities</h3>
+        <div style="overflow-x: auto;">
+            <table class="table table-borderless">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Course</th>
+                        <th>Activity</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><i class="fas fa-user me-2"></i> Priya Sharma</td>
+                        <td>B.Tech CSE</td>
+                        <td>Submitted Assignment</td>
+                        <td>2 hours ago</td>
+                        <td><span class="status-badge status-active">Completed</span></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-user me-2"></i> Rahul Verma</td>
+                        <td>MBA</td>
+                        <td>Attended Workshop</td>
+                        <td>Yesterday</td>
+                        <td><span class="status-badge status-active">Present</span></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-user me-2"></i> Neha Gupta</td>
+                        <td>B.Sc Design</td>
+                        <td>Project Submission</td>
+                        <td>2 days ago</td>
+                        <td><span class="status-badge status-pending">Review Pending</span></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-user me-2"></i> Arjun Singh</td>
+                        <td>BCA</td>
+                        <td>Exam Registered</td>
+                        <td>3 days ago</td>
+                        <td><span class="status-badge status-active">Registered</span></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-user me-2"></i> Sneha Patel</td>
+                        <td>B.Arch</td>
+                        <td>Portfolio Uploaded</td>
+                        <td>5 days ago</td>
+                        <td><span class="status-badge status-graduated">Approved</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+    (function() {
+    let charts = [];
+
+    function getThemeColor() {
+    const rootStyles = getComputedStyle(document.documentElement);
+    return rootStyles.getPropertyValue('--accent').trim() || '#d9b48b';
+    }
+
+    function getTextColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim() || '#6b6258';
+    }
+
+    function getBorderColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue('--border-light').trim() || '#ede8e2';
+    }
+
+    function destroyAllCharts() {
+    if (charts.length > 0) {
+    charts.forEach(chart => {
+    if (chart && typeof chart.destroy === 'function') {
+    chart.destroy();
+    }
+    });
+    charts = [];
+    }
+    }
+
+    function initCharts() {
+    destroyAllCharts();
+            
+    const accentColor = getThemeColor();
+    const textColor = getTextColor();
+    const borderColor = getBorderColor();
+
+    // Enrollment Chart
+    const enrollmentCanvas = document.getElementById('enrollmentChart');
+    if (enrollmentCanvas) {
+    const chart = new Chart(enrollmentCanvas.getContext('2d'), {
+    type: 'line',
+    data: {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+    datasets: [{
+    label: 'New Enrollments',
+    data: [85, 92, 108, 124, 145, 168],
+    borderColor: accentColor,
+    backgroundColor: accentColor + '20',
+    fill: true,
+    tension: 0.4,
+    pointBackgroundColor: accentColor,
+    pointBorderColor: '#fff',
+    pointRadius: 4,
+    pointHoverRadius: 6
+    }]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+    legend: { labels: { color: textColor, font: { size: 11 } } }
+    },
+    scales: {
+    y: { grid: { color: borderColor }, ticks: { color: textColor } },
+    x: { grid: { display: false }, ticks: { color: textColor } }
+    }
+    }
+    });
+    charts.push(chart);
+    }
+
+    // Course Distribution
+    const coursesCanvas = document.getElementById('coursesChart');
+    if (coursesCanvas) {
+    const chart = new Chart(coursesCanvas.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+    labels: ['Engineering', 'Management', 'Design', 'CS', 'Architecture'],
+    datasets: [{
+    data: [35, 22, 18, 15, 10],
+    backgroundColor: [accentColor, '#5d9b90', '#cb9e5c', '#b46b7c', '#7c6b9e'],
+    borderWidth: 0,
+    }]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+    legend: { position: 'bottom', labels: { color: textColor, font: { size: 10 } } }
+    }
+    }
+    });
+    charts.push(chart);
+    }
+
+    // Department Chart
+    const deptCanvas = document.getElementById('departmentChart');
+    if (deptCanvas) {
+    const chart = new Chart(deptCanvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+    labels: ['CSE', 'ECE', 'ME', 'CE', 'IT', 'MBA'],
+    datasets: [{
+    label: 'Students',
+    data: [320, 245, 198, 167, 189, 145],
+    backgroundColor: accentColor,
+    borderRadius: 8,
+    barPercentage: 0.7
+    }]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+    legend: { labels: { color: textColor, font: { size: 11 } } }
+    },
+    scales: {
+    y: { grid: { color: borderColor }, ticks: { color: textColor } },
+    x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } }
+    }
+    }
+    });
+    charts.push(chart);
+    }
+
+    // Performance Chart
+    const perfCanvas = document.getElementById('performanceChart');
+    if (perfCanvas) {
+    const chart = new Chart(perfCanvas.getContext('2d'), {
+    type: 'radar',
+    data: {
+    labels: ['Attendance', 'Assignments', 'Exams', 'Projects', 'Participation'],
+    datasets: [{
+    label: 'Score (%)',
+    data: [89, 78, 82, 85, 74],
+    backgroundColor: accentColor + '40',
+    borderColor: accentColor,
+    borderWidth: 2,
+    pointBackgroundColor: accentColor,
+    pointBorderColor: '#fff',
+    pointRadius: 4
+    }]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+    legend: { labels: { color: textColor, font: { size: 11 } } }
+    },
+    scales: {
+    r: {
+    grid: { color: borderColor },
+    ticks: { color: textColor, backdropColor: 'transparent' },
+    pointLabels: { color: textColor, font: { size: 9 } }
+    }
+    }
+    }
+    });
+    charts.push(chart);
+    }
+    }
+
+    // Initialize
+    if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(initCharts, 200));
+    } else {
+    setTimeout(initCharts, 200);
+    }
+
+    // Theme change observer
+    const observer = new MutationObserver(() => {
+    setTimeout(() => initCharts(), 100);
+    });
+    observer.observe(document.documentElement, { attributes: true });
+    })();
+</script>
+
+@section Scripts {
+    <script>
+        console.log("Fully Responsive Student Collage Dashboard Loaded!");
+    </script>
+}
